@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YAZAR – Yazarlık Atölyesi</title>
+<style>
+  :root {
+    --zemin: #f4efe6; --kart: #fffdf8; --yazi: #2b2a27; --soluk: #6f6a60; --cizgi: #ddd5c6;
+    --ana: #2f5d50; --ana-ustu: #fff; --ana-acik: #e3eee9; --uyari: #a3361f;
+    --yazi-tipi: Georgia, "Times New Roman", serif;
+    --arayuz: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --zemin: #1d1c1a; --kart: #272522; --yazi: #ece8df; --soluk: #a49e92; --cizgi: #3b3834;
+      --ana: #6fb59f; --ana-ustu: #10201b; --ana-acik: #26332e; --uyari: #f09a85;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { font-family: var(--arayuz); font-size: 17px; line-height: 1.55; max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; background: var(--zemin); color: var(--yazi); }
+  header { text-align: center; padding: 28px 0 20px; }
+  header h1 { font-family: var(--yazi-tipi); font-size: 2.4rem; letter-spacing: .22em; margin: 0; color: var(--ana); }
+  header p { margin: 4px 0 0; color: var(--soluk); font-size: .95rem; }
+  h2 { font-family: var(--yazi-tipi); font-size: 1.5rem; margin: 8px 0 12px; }
+  h3 { font-family: var(--yazi-tipi); font-size: 1.15rem; margin: 0 0 6px; }
+  section { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; padding: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
+  label { font-weight: 600; font-size: .95rem; }
+  input, textarea { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; font: inherit; color: var(--yazi); background: var(--zemin); border: 1.5px solid var(--cizgi); border-radius: 10px; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--ana); outline-offset: 2px; }
+  #kod { font-size: 1.4rem; letter-spacing: .25em; text-transform: uppercase; text-align: center; }
+  textarea { min-height: 260px; font-family: var(--yazi-tipi); font-size: 1.1rem; line-height: 1.65; resize: vertical; }
+  button { min-height: 48px; padding: 12px 20px; margin: 10px 8px 0 0; font: inherit; font-weight: 600; color: var(--ana-ustu); background: var(--ana); border: 1.5px solid var(--ana); border-radius: 12px; cursor: pointer; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.ikincil { color: var(--ana); background: transparent; }
+  #giris button { width: 100%; margin-right: 0; margin-top: 14px; }
+  #hata, #baslatHata { color: var(--uyari); min-height: 1.5em; margin: 8px 0 0; }
+  .etkinlik { display: block; width: 100%; margin: 0 0 10px; padding: 16px 18px; text-align: left; font-weight: 600; color: var(--yazi); background: var(--zemin); border: 1.5px solid var(--cizgi); border-radius: 14px; }
+  .etkinlik:disabled { opacity: .55; }
+  .etkinlik:not(:disabled):hover { border-color: var(--ana); }
+  #gorev { font-family: var(--yazi-tipi); font-size: 1.1rem; margin: 0 0 10px; }
+  #bilgi { color: var(--soluk); font-size: .92rem; margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px dashed var(--cizgi); }
+  #baslatKutu p { color: var(--soluk); font-size: .95rem; }
+  #baslatKutu button { width: 100%; margin-right: 0; font-size: 1.1rem; }
+  #kalan { display: inline-block; font-size: 1.15rem; font-variant-numeric: tabular-nums; padding: 4px 14px; border-radius: 999px; background: var(--ana-acik); color: var(--ana); }
+  #kalan:empty { display: none; }
+  #sayac, #durum { color: var(--soluk); font-size: .92rem; }
+  #durum:not(:empty)::before { content: " · "; }
+  #yzKutu { margin: 18px 0 6px; padding: 14px; background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 14px; }
+  #yzBilgi { color: var(--soluk); font-size: .92rem; margin: 0 0 8px; }
+  #yzSoru { min-height: 80px; font-family: var(--arayuz); font-size: 1rem; }
+  #yzSohbet div { white-space: pre-wrap; margin: 8px 0; padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--kart); border: 1px solid var(--cizgi); }
+  #yzSohbet div.yz { background: var(--ana-acik); border-color: transparent; border-radius: 14px 14px 4px 14px; }
+  #yzGonder, #yzDonut { width: 100%; margin-right: 0; }
+  #yazAlan > button { min-width: 140px; }
+  #geriBtn { margin-top: 18px; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>YAZAR</h1>
+  <p>Yazarlık Atölyesi</p>
+</header>
+
+<section id="giris">
+  <label for="kod">Katılımcı kodu</label>
+  <input id="kod" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button id="girisBtn">Giriş yap</button>
+  <p id="hata" role="alert"></p>
+</section>
+
+<section id="liste" hidden>
+  <h2>Etkinlikler</h2>
+  <div id="etkinlikler"></div>
+</section>
+
+<section id="yazma" hidden>
+  <h2 id="baslik"></h2>
+  <p id="gorev"></p>
+  <p id="bilgi"></p>
+
+  <div id="baslatKutu">
+    <button id="baslaBtn">Başla</button>
+    <p>Başla'ya basınca süre işlemeye başlar. Etkinlikten çıksan da süre durmaz.</p>
+    <p id="baslatHata" role="alert"></p>
+  </div>
+
+  <div id="yazAlan" hidden>
+    <p><strong id="kalan"></strong></p>
+    <label for="metin">Metnin</label>
+    <textarea id="metin"></textarea>
+    <p><span id="sayac"></span><span id="durum"></span></p>
+    <div id="yzKutu" hidden>
+      <h3>Yapay zekâ yardımcısı</h3>
+      <p id="yzBilgi"></p>
+      <div id="yzSohbet"></div>
+      <textarea id="yzSoru" maxlength="1000" placeholder="Yapay zekâya sorunu yaz"></textarea>
+      <button id="yzGonder">Sor</button>
+      <button id="yzDonut" hidden>Geri bildirim al</button>
+    </div>
+    <button id="kaydetBtn" class="ikincil">Kaydet</button>
+    <button id="bitirBtn">Tamamla</button>
+  </div>
+
+  <button id="geriBtn" class="ikincil">← Etkinliklere dön</button>
+</section>
+
+<script>
+// Supabase bağlantısı (bu anahtar sitede görünebilir; secret anahtarı asla yazma)
+const URL_ = "https://jofzcbjnlbsmtqluyyry.supabase.co";
+const ANAHTAR = "sb_publishable_vEGEHqZgbgqjPm3NN8aYsQ_tEdJfAaz";
+
+const el = id => document.getElementById(id);
+let kod = "", grup = "", etkinlikler = [], secili = null, zamanlayici, sira = Promise.resolve(), gecen = 0, onceki = "";
+
+async function cagir(islev, veri) {
+  const yanit = await fetch(URL_ + "/rest/v1/rpc/" + islev, {
+    method: "POST",
+    headers: { apikey: ANAHTAR, "Content-Type": "application/json" },
+    body: JSON.stringify(veri),
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!yanit.ok) throw new Error("Sunucu hatası " + yanit.status);
+  return yanit.json();
+}
+
+// İnternet kesilirse metin kaybolmasın diye tarayıcıda yedek tutulur.
+const anahtar = n => "yazar-" + kod + "-" + n;
+function yedekOku(n) { try { return localStorage.getItem(anahtar(n)); } catch { return null; } }
+function yedekYaz(n, m) { try { localStorage.setItem(anahtar(n), m); } catch {} }
+function yedekSil(n, m) { try { if (localStorage.getItem(anahtar(n)) === m) localStorage.removeItem(anahtar(n)); } catch {} }
+
+const kelimeSay = t => t.trim() ? t.trim().split(/\s+/).length : 0;
+
+function goster(ekran) {
+  ["giris", "liste", "yazma"].forEach(id => el(id).hidden = id !== ekran);
+}
+function sayac() {
+  const e = secili;
+  el("sayac").textContent = kelimeSay(el("metin").value) + " kelime (hedef " + e.kelime_alt + "–" + e.kelime_ust + ")";
+}
+function kilitle(kilitli) {
+  el("metin").readOnly = el("kaydetBtn").disabled = el("bitirBtn").disabled = kilitli;
+}
+function kalanGoster() {
+  const e = secili;
+  if (!e || !e.basladi || e.tamam) { el("kalan").textContent = ""; return 1; }
+  const kalan = Math.max(0, Math.ceil((e.bitis - Date.now()) / 1000));
+  el("kalan").textContent = "Kalan süre: " + Math.floor(kalan / 60) + ":" + String(kalan % 60).padStart(2, "0");
+  return kalan;
+}
+
+// Kayıtlar sırayla gönderilir; eski kayıt yenisinin üzerine yazamaz.
+function kaydet(tamam) {
+  if (!secili || !secili.basladi) return Promise.resolve(true);
+  clearTimeout(zamanlayici);
+  const e = secili, m = el("metin").value;
+  e.metin = m;
+  yedekYaz(e.no, m);
+  const durum = yazi => { if (secili === e) el("durum").textContent = yazi; };
+  durum("Kaydediliyor…");
+  const is = sira.then(async () => {
+    if (e.tamam) return true;
+    try {
+      const oldu = await cagir("kaydet", { p_kod: kod, p_no: e.no, p_metin: m, p_tamam: tamam, p_sure: e.sure });
+      if (!oldu) { durum("Kaydedilemedi: etkinlik kapalı, süre dolmuş veya kelime sınırı aşılmış. Metnini kopyala."); return false; }
+      yedekSil(e.no, m);
+      if (tamam) { e.tamam = true; try { localStorage.removeItem(anahtar(e.no + "-sure")); } catch {} if (secili === e) yzYenile(); }
+      durum(tamam ? "Tamamlandı" : "Kaydedildi");
+      return true;
+    } catch {
+      durum("İnternete kaydedilemedi! Sayfayı kapatma, tekrar Kaydet'e bas.");
+      return false;
+    }
+  });
+  sira = is;
+  return is;
+}
+
+// Süre dolunca metin otomatik kaydedilir ve kilitlenir.
+async function bitti(e) {
+  e.doldu = true;
+  kilitle(true);
+  el("durum").textContent = "Süre doldu. Metnin kaydediliyor…";
+  for (let i = 0; i < 4; i++) {
+    if (await kaydet(true)) { if (secili === e) el("durum").textContent = "Süre doldu. Metnin kaydedildi."; return; }
+    await new Promise(r => setTimeout(r, 4000));
+  }
+  if (secili === e) { el("durum").textContent = "Süre doldu ama internete kaydedilemedi. Son otomatik kayıt korunur."; yzYenile(); }
+}
+
+// Yazma süresi: yalnızca yazma ekranı açık ve görünürken sayılır. Kalan süre sunucuya göre hesaplanır.
+setInterval(() => {
+  const e = secili;
+  if (!e || el("yazma").hidden || !e.basladi || e.tamam || e.doldu) return;
+  const kalan = kalanGoster();
+  if (document.visibilityState === "visible") {
+    e.sure++;
+    yedekYaz(e.no + "-sure", e.sure);
+    if (++gecen >= 30) { gecen = 0; kaydet(false); }
+  }
+  if (kalan === 0) bitti(e);
+}, 1000);
+
+function ac(e) {
+  secili = e;
+  gecen = 0;
+  el("baslik").textContent = e.no + ". " + e.baslik;
+  el("gorev").textContent = e.gorev;
+  el("bilgi").textContent = "Süre: " + e.sure_dk + " dakika · Hedef: " + e.kelime_alt + "–" + e.kelime_ust +
+    " kelime (en fazla " + e.kelime_ust + " kelime yazabilirsin)";
+  el("baslatHata").textContent = "";
+  el("baslatKutu").hidden = e.basladi;
+  el("yazAlan").hidden = !e.basladi;
+  if (e.basladi) {
+    if (!e.tamam) e.sure = Math.max(e.sure || 0, Number(yedekOku(e.no + "-sure")) || 0);
+    const yedek = e.tamam ? null : yedekOku(e.no);
+    el("metin").value = yedek ?? e.metin;
+    onceki = el("metin").value;
+    el("durum").textContent = e.tamam ? "Süre doldu veya çalışma tamamlandı."
+      : (yedek !== null && yedek !== e.metin ? "Gönderilmemiş metin geri yüklendi. Kaydet'e bas." : "");
+    yzYenile();
+    kilitle(e.tamam);
+    sayac();
+    kalanGoster();
+  }
+  goster("yazma");
+}
+
+function listele() {
+  el("etkinlikler").replaceChildren(...etkinlikler.map(e => {
+    const b = document.createElement("button");
+    b.className = "etkinlik";
+    b.textContent = e.no + ". " + e.baslik + (e.tamam ? " ✓" : e.basladi ? " (devam ediyor)" : e.acik ? "" : " (henüz kapalı)");
+    b.disabled = !e.acik;
+    b.onclick = () => ac(e);
+    return b;
+  }));
+  goster("liste");
+}
+
+async function yukle() {
+  const veri = await cagir("giris", { p_kod: kod });
+  if (!veri) return false;
+  grup = veri.grup;
+  etkinlikler = veri.etkinlikler;
+  etkinlikler.forEach(e => { e.bitis = e.kalan == null ? 0 : Date.now() + e.kalan * 1000; });
+  return true;
+}
+
+// Yapay zekâ yardımcısı: istekler sunucu işlevine gider, API anahtarı sayfada bulunmaz.
+async function yz(govde) {
+  const yanit = await fetch(URL_ + "/functions/v1/yapay-zeka", {
+    method: "POST",
+    headers: { apikey: ANAHTAR, "Content-Type": "application/json" },
+    body: JSON.stringify({ kod, no: secili.no, ...govde }),
+    signal: AbortSignal.timeout(60000)
+  });
+  if (!yanit.ok) throw new Error("Sunucu hatası " + yanit.status);
+  return yanit.json();
+}
+
+function yzCiz(ekstra) {
+  const e = secili, d = e.yz;
+  el("yzSohbet").replaceChildren(...d.gecmis.map(s => {
+    const n = document.createElement("div");
+    n.className = s.rol === "yz" ? "yz" : "";
+    n.textContent = (s.rol === "yz" ? "Yapay zekâ: " : "Sen: ") + s.icerik;
+    return n;
+  }));
+  let bilgi = "";
+  if (d.yardim_acik) bilgi = d.kalan === null ? "Yapay zekâya istediğin kadar soru sorabilirsin." : "Kalan yardım hakkın: " + d.kalan;
+  else if (d.tur === "sonrasi" && !d.bitti) bilgi = "Bu etkinlikte yazarken yardım yoktur. Metnini tamamlayınca geri bildirim alacaksın.";
+  else if (d.donut_hakki) bilgi = "Etkinlik bitti. Metnin için geri bildirim alabilirsin.";
+  else if (d.bitti) bilgi = "Yapay zekâ yardımı bu etkinlik için bitti.";
+  el("yzBilgi").textContent = bilgi + (ekstra ? " " + ekstra : "");
+  el("yzSoru").hidden = el("yzGonder").hidden = !d.yardim_acik;
+  el("yzSoru").disabled = el("yzGonder").disabled = !(d.yardim_acik && (d.kalan === null || d.kalan > 0));
+  el("yzDonut").hidden = !d.donut_hakki;
+  el("yzDonut").disabled = false;
+}
+
+async function yzYenile(ekstra) {
+  const e = secili;
+  el("yzKutu").hidden = grup === "C";
+  if (grup === "C" || !e.basladi) return;
+  try {
+    const d = await yz({ eylem: "durum" });
+    if (secili !== e) return;
+    e.yz = d;
+    yzCiz(ekstra);
+  } catch {
+    if (secili === e) el("yzBilgi").textContent = "Yapay zekâ bilgileri alınamadı.";
+  }
+}
+
+async function yzIste(govde) {
+  const e = secili;
+  el("yzGonder").disabled = el("yzDonut").disabled = true;
+  el("yzBilgi").textContent = "Yapay zekâ yanıtlıyor…";
+  await kaydet(false);
+  let not = "";
+  try {
+    const s = await yz(govde);
+    if (s.ok) el("yzSoru").value = ""; else not = s.mesaj || "";
+  } catch { not = "Yapay zekâya ulaşılamadı. Tekrar dene."; }
+  if (secili === e) await yzYenile(not);
+}
+el("yzGonder").onclick = () => { const soru = el("yzSoru").value.trim(); if (soru) yzIste({ eylem: "yardim", mesaj: soru }); };
+el("yzDonut").onclick = () => yzIste({ eylem: "donut" });
+
+el("girisBtn").onclick = async () => {
+  kod = el("kod").value.trim().toUpperCase();
+  el("hata").textContent = "Bağlanılıyor…";
+  el("girisBtn").disabled = true;
+  try {
+    if (await yukle()) { el("hata").textContent = ""; listele(); }
+    else el("hata").textContent = "Bu kod bulunamadı.";
+  } catch {
+    el("hata").textContent = "Bağlantı kurulamadı. İnterneti kontrol et.";
+  }
+  el("girisBtn").disabled = false;
+};
+el("baslaBtn").onclick = async () => {
+  const no = secili.no;
+  el("baslaBtn").disabled = true;
+  try {
+    if (!await cagir("baslat", { p_kod: kod, p_no: no })) throw new Error("kapalı");
+    await yukle();
+    ac(etkinlikler.find(x => x.no === no));
+  } catch {
+    el("baslatHata").textContent = "Başlatılamadı. Etkinlik kapalı olabilir veya bağlantı yok.";
+  }
+  el("baslaBtn").disabled = false;
+};
+el("metin").oninput = () => {
+  const e = secili, m = el("metin").value;
+  if (kelimeSay(m) > e.kelime_ust) {
+    el("metin").value = onceki;
+    el("durum").textContent = "En fazla " + e.kelime_ust + " kelime yazabilirsin.";
+    return;
+  }
+  onceki = m;
+  sayac();
+  yedekYaz(e.no, m);
+  el("durum").textContent = "";
+  clearTimeout(zamanlayici);
+  zamanlayici = setTimeout(() => kaydet(false), 1500);
+};
+el("kaydetBtn").onclick = () => kaydet(false);
+el("bitirBtn").onclick = async () => {
+  const e = secili, n = kelimeSay(el("metin").value);
+  if (!n) { el("durum").textContent = "Önce bir metin yaz."; return; }
+  const uyari = n < e.kelime_alt ? "Kelime sayın hedefin altında. " : "";
+  if (!confirm(uyari + "Tamamladıktan sonra değiştiremezsin. Emin misin?")) return;
+  kilitle(true);
+  if (!await kaydet(true) && secili === e) kilitle(false);
+};
+el("geriBtn").onclick = async () => {
+  if (secili.basladi && !secili.tamam && !secili.doldu && !await kaydet(false) &&
+      !confirm("Metin kaydedilemedi. Yine de dönmek istiyor musun?")) return;
+  try { await yukle(); } catch {}
+  listele();
+};
+el("kod").onkeydown = o => { if (o.key === "Enter") el("girisBtn").click(); };
+</script>
+</body>
+</html>
